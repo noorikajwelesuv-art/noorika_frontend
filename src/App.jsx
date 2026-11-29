@@ -660,7 +660,7 @@ function Header() {
           }
         }
       `}</style>
-      {announcementEnabled && announcementText && <div className="noorika-announcement">✦ &nbsp; {announcementText} &nbsp; ✦ &nbsp; 25% OFF Select Styles &nbsp; ✦</div>}
+      {announcementEnabled && announcementText && <div className="noorika-announcement">✦ &nbsp; {announcementText} &nbsp; ✦</div>}
       <header className="noorika-header">
         <div className="noorika-mainbar">
           <button
@@ -5818,7 +5818,7 @@ function App() {
           quantity: item.qty || 1
         })),
 
-        paymentMethod,
+        paymentMethod: 'razorpay',
 
         shippingAddress: {
           name: checkoutName.trim(),
@@ -5829,44 +5829,6 @@ function App() {
           state: checkoutState.trim(),
           pin: checkoutPin.trim()
         }
-      }
-
-      // ======================================================
-      // CASH ON DELIVERY
-      // ======================================================
-
-      if (paymentMethod === 'cod') {
-        const orderResult = await apiRequest(
-          '/orders',
-          {
-            method: 'POST',
-            body: JSON.stringify(orderData)
-          }
-        )
-
-        if (!orderResult?.success) {
-          throw new Error(
-            orderResult?.message ||
-            'Unable to place COD order.'
-          )
-        }
-
-        // Save latest order for confirmation page.
-        window.sessionStorage.setItem(
-          'xaaj-payment-success',
-          'true'
-        )
-
-        window.sessionStorage.setItem(
-          'xaaj-last-order',
-          JSON.stringify(orderResult.data)
-        )
-
-        // Clear cart only after the COD order is successfully created.
-        clearCart()
-
-        navigate('/order-confirmation')
-        return
       }
 
       // ======================================================
@@ -7111,18 +7073,12 @@ function App() {
                     {paymentMethod === 'razorpay' && <span className="noorika-checkout-selected">SELECTED</span>}
                   </label>
 
-                  <label className={`noorika-checkout-payment-option ${paymentMethod === 'cod' ? 'selected' : ''}`}>
-                    <input type="radio" name="paymentMethod" value="cod" checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')} />
-                    <span className="noorika-checkout-payment-icon"><Truck size={19} /></span>
-                    <span className="noorika-checkout-payment-copy"><strong>Cash on Delivery</strong><small>Pay when your order is delivered</small></span>
-                    {paymentMethod === 'cod' && <span className="noorika-checkout-selected">SELECTED</span>}
-                  </label>
                 </div>
 
                 {paymentError && <p className="noorika-checkout-error" role="alert">{paymentError}</p>}
 
                 <button type="submit" form="noorika-checkout-form" className="noorika-checkout-submit" disabled={paymentLoading || cart.length === 0}>
-                  <span>{paymentLoading ? paymentMethod === 'cod' ? 'Placing Order...' : 'Opening Razorpay...' : paymentMethod === 'cod' ? 'Place Order' : 'Pay securely'}</span>
+                  <span>{paymentLoading ? 'Opening Razorpay...' : 'Pay securely'}</span>
                   <ArrowRight size={16} />
                 </button>
               </section>
