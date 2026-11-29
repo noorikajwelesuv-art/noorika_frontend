@@ -10,7 +10,7 @@ const API_URL = (
 
   import.meta.env.VITE_NOORIKA_API_URL ||
 
-  'http://localhost:7200/api'
+  'https://noorika-backend.vercel.app/api'
 
 ).replace(/\/$/, '')
 
